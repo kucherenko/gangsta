@@ -5,6 +5,18 @@ All notable changes to Gangsta are documented here.
 This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [1.14.0](https://github.com/kucherenko/gangsta/compare/gangsta-v1.13.1...gangsta-v1.14.0) (2026-11-29)
+
+
+### ### Added
+
+* **vault:** move closed Heists to docs/gangsta/vault/ and boneyard/ ([#74](https://github.com/kucherenko/gangsta/issues/74)) ([d260625](https://github.com/kucherenko/gangsta/commit/d260625cce334d5dc1f4971e393feefcc6b98dbf))
+
+
+### ### Fixed
+
+* **agents:** stop background work before reporting so agents show as finished ([#73](https://github.com/kucherenko/gangsta/issues/73)) ([466996a](https://github.com/kucherenko/gangsta/commit/466996ae62027f7ac68c950da22963d3e2ec9e53))
+
 ## [1.13.1](https://github.com/kucherenko/gangsta/compare/gangsta-v1.13.0...gangsta-v1.13.1) (2026-10-27)
 
 
