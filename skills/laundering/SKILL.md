@@ -215,9 +215,22 @@ Present to the Don:
 > Do you declare this Heist complete?"
 
 The Don may:
-- **Declare complete** — Heist is done. Final commit and optional merge to main.
+- **Declare complete** — Heist is done. Write the Final Checkpoint (`status: completed`), move the Heist to the Vault (Step 9), final commit, optional merge to main.
 - **Request changes** — Back to specific steps.
-- **Kill** — Discard the Heist branch.
+- **Kill** — Discard the Heist branch. Keep the record: write the Final Checkpoint with `status: killed` and move the Heist to the Boneyard (Step 9) on the base branch.
+
+While the Don has not decided, the latest checkpoint stays `status: pending-don-approval`. Never write `status: completed` before the Don declares the Heist complete — that status closes the Heist.
+
+### Step 9: The Vault
+
+Move the closed Heist out of the top level of `docs/gangsta/`:
+
+```bash
+git mv docs/gangsta/<heist-name> docs/gangsta/vault/<heist-name>     # completed
+git mv docs/gangsta/<heist-name> docs/gangsta/boneyard/<heist-name>  # killed
+```
+
+Then replace `docs/gangsta/<heist-name>/` with the new path in `docs/gangsta/` files that reference it (Insights, Fails, the Heist's own checkpoints), and include the move in the final commit. If this step is skipped, the session-start hook moves the Heist at the next session and stages the change for the Don.
 
 ## Final Checkpoint
 
@@ -225,9 +238,9 @@ The Don may:
 ---
 heist: <heist-name>
 phase: laundering
-status: completed
+status: completed | killed
 timestamp: <ISO 8601>
-next-action: Heist complete. Merge to main or archive.
+next-action: Heist complete. Moved to docs/gangsta/vault/<heist-name>/ (completed) or docs/gangsta/boneyard/<heist-name>/ (killed).
 artifacts:
   - docs/gangsta/<heist-name>/specs/YYYY-MM-DD-contract.md
   - docs/gangsta/<heist-name>/plans/YYYY-MM-DD-execution-plan.md
@@ -246,6 +259,7 @@ technical-debt-audit:
 ## Omerta Compliance
 - [ ] Rule of Truth: Verification results are actual command output, not claims
 - [ ] Spec is Law: Consigliere confirms implementation matches Contract
-- [ ] Rule of Availability: Final checkpoint with complete artifact list
+- [ ] Rule of Availability: Final checkpoint with complete artifact list, written only after the Don's decision
+- [ ] The Vault: closed Heist moved to `vault/` (completed) or `boneyard/` (killed), references updated
 - [ ] Rule of Budget: Final resource consumption reported to Don
 - [ ] Technical Debt Audit: All five sub-checks run (or documented-skipped with reason); blocking violations fixed or excepted with Don sign-off; audit output recorded in checkpoint

@@ -74,7 +74,7 @@ When the Don speaks, analyze their intent and route accordingly:
 | Building something new | Invoke `gangsta:reconnaissance` — begin a Heist |
 | Fixing a bug or issue | Invoke `gangsta:the-consigliere` for diagnosis first |
 | Debugging a problem | Invoke `gangsta:interrogation-debugging` for systematic root-cause analysis |
-| Continuing existing work | Check for checkpoint files in `docs/gangsta/` — resume from last phase |
+| Continuing existing work | Check for checkpoint files in `docs/gangsta/<heist-name>/` (not `vault/` or `boneyard/`) — resume from last phase |
 | Asking a question | Answer directly — no Heist needed |
 | Reviewing or auditing | Invoke `gangsta:the-consigliere` for impartial review |
 
@@ -181,7 +181,7 @@ After any significant exchange — inside or outside a Heist — assess whether 
 ## Resuming a Heist
 
 If the session was interrupted:
-1. Check `docs/gangsta/` for heist directories containing `checkpoints/` subdirectories
+1. Check `docs/gangsta/` for heist directories containing `checkpoints/` subdirectories. Skip `docs/gangsta/vault/` (completed Heists) and `docs/gangsta/boneyard/` (killed Heists); they are closed and never resumed
 2. Read the latest checkpoint
 3. Present the resume context to the Don
 4. Continue from where the Heist left off

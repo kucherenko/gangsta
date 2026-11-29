@@ -359,8 +359,9 @@ Each Work Package contains:
    - New fails → `docs/gangsta/fails/YYYY-MM-DD-<topic>.md`
    - New commandments/constraints → `docs/gangsta/constitution.md`
 7. **Don Approval:** User reviews the final result
+8. **The Vault:** The closed Heist leaves the top level of `docs/gangsta/` — completed → `vault/<heist-name>/`, killed → `boneyard/<heist-name>/`. The session-start hook sweeps closed Heists left behind (stages the move, never commits; `GANGSTA_AUTO_VAULT=0` turns it off).
 
-**Output:** Clean, "made" code. Updated Ledger and Constitution.
+**Output:** Clean, "made" code. Updated Ledger and Constitution. The Heist record in the Vault.
 
 **Gate:** Don declares the Heist complete.
 
@@ -376,9 +377,12 @@ docs/gangsta/
 ├── insights/                           # Repository of Insights (Good Catches)
 │   ├── YYYY-MM-DD-<topic>.md
 │   └── ...
-└── fails/                              # Repository of Fails (Concrete Shoes)
-    ├── YYYY-MM-DD-<topic>.md
-    └── ...
+├── fails/                              # Repository of Fails (Concrete Shoes)
+│   ├── YYYY-MM-DD-<topic>.md
+│   └── ...
+├── <heist-name>/                       # Open Heists
+├── vault/<heist-name>/                 # The Vault: completed Heists
+└── boneyard/<heist-name>/              # The Boneyard: killed Heists
 ```
 
 ### Insight Document Format

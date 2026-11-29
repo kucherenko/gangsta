@@ -53,6 +53,7 @@ The Gangsta Agents Family maintains institutional memory across all Heists:
 - **Insights** — Successful reasoning pathways and creative solutions
 - **Fails** — Documented failures with cognitive diagnoses and negative constraints
 - **Constitution** — Accumulated commandments and prohibitions
+- **The Vault** — Completed Heists move to `docs/gangsta/vault/`, killed ones to `docs/gangsta/boneyard/`
 
 → [Full Ledger documentation](docs/ledger.md)
 

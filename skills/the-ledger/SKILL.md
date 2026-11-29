@@ -18,9 +18,16 @@ docs/gangsta/
 ├── constitution.md             # Project Constitution (living document)
 ├── insights/                   # Repository of Insights (Good Catches)
 │   └── YYYY-MM-DD-<topic>.md
-└── fails/                      # Repository of Fails (Concrete Shoes)
-    └── YYYY-MM-DD-<topic>.md
+├── fails/                      # Repository of Fails (Concrete Shoes)
+│   └── YYYY-MM-DD-<topic>.md
+├── <heist-name>/               # Open Heists: recon, specs, plans, checkpoints
+├── vault/                      # The Vault: completed Heists
+│   └── <heist-name>/
+└── boneyard/                   # The Boneyard: killed Heists
+    └── <heist-name>/
 ```
+
+Closed Heists leave the top level. A completed Heist (final Laundering checkpoint `status: completed`) goes to `vault/`; a killed one (`status: killed`) goes to `boneyard/`. Laundering moves it when the Heist closes, and the session-start hook sweeps any that were left behind. Insights and Fails stay at the top level: they are the living memory, the Vault is the record.
 
 ## Initializing the Ledger
 

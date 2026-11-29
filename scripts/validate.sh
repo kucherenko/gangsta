@@ -53,6 +53,19 @@ else
   FAIL=$((FAIL + 1))
 fi
 
+# Check the vault sweep hook (closed Heists -> docs/gangsta/vault/ or boneyard/)
+echo ""
+echo "Checking vault sweep hook..."
+if command -v git >/dev/null 2>&1; then
+  if bash scripts/check-vault-sweep.sh; then
+    PASS=$((PASS + 1))
+  else
+    FAIL=$((FAIL + 1))
+  fi
+else
+  echo "  SKIP: git not found"
+fi
+
 # Check OpenCode plugin (V1 + V2 contract, skill/agent registration)
 echo ""
 echo "Checking OpenCode plugin..."

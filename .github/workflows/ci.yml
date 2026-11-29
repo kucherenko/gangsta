@@ -78,3 +78,12 @@ jobs:
             exit 1
           fi
           echo "CHANGELOG.md present ✓"
+
+  vault-sweep-check:
+    name: Vault Sweep Hook
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check closed Heists move to vault/ and boneyard/
+        run: bash scripts/check-vault-sweep.sh

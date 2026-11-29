@@ -21,6 +21,17 @@ BOOTSTRAP="<EXTREMELY_IMPORTANT>
 ${CONTENT}
 </EXTREMELY_IMPORTANT>"
 
+# Move closed Heists to docs/gangsta/vault/ (completed) or boneyard/ (killed)
+SWEEP=$(bash "$SCRIPT_DIR/vault-sweep" 2>/dev/null || true)
+if [ -n "$SWEEP" ]; then
+  BOOTSTRAP="${BOOTSTRAP}
+
+<gangsta-vault>
+The session-start hook swept closed Heists out of docs/gangsta/. Moves are staged, not committed. Tell the Don what moved and offer to commit it.
+${SWEEP}
+</gangsta-vault>"
+fi
+
 # Escape for JSON (awk only — python3/jq are not guaranteed on minimal hosts)
 ESCAPED=$(printf '%s' "$BOOTSTRAP" | awk '
 BEGIN { ORS = ""; print "\"" }

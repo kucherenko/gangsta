@@ -1,0 +1,125 @@
+#!/usr/bin/env bash
+# Gangsta vault sweep — moves closed Heists out of docs/gangsta/.
+#
+#   completed (a checkpoint with `phase: laundering` and `status: completed`)
+#       -> docs/gangsta/vault/<heist>/
+#   killed (a checkpoint with `status: killed`)
+#       -> docs/gangsta/boneyard/<heist>/
+#
+# A Heist directory is skipped when it has uncommitted changes, when the
+# destination already exists, or when its name is not a plain slug. Moves use
+# `git mv` when the Heist is tracked and are staged, never committed. References
+# to the old path in clean Markdown and YAML files under docs/gangsta/ are
+# rewritten.
+# Checkpoints may be .md, .yaml or .yml files.
+#
+# Prints one line per action on stdout and nothing else. Never fails.
+# Set GANGSTA_AUTO_VAULT=0 to turn the sweep off.
+
+set -uo pipefail
+
+[ "${GANGSTA_AUTO_VAULT:-1}" = "0" ] && exit 0
+
+PROJECT_DIR="${CLAUDE_PROJECT_DIR:-${CURSOR_PROJECT_DIR:-$PWD}}"
+GANGSTA_DIR="$PROJECT_DIR/docs/gangsta"
+[ -d "$GANGSTA_DIR" ] || exit 0
+
+IN_GIT=0
+git -C "$PROJECT_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1 && IN_GIT=1
+
+# Prints "<phase> <status>" from a checkpoint's YAML frontmatter.
+checkpoint_state() {
+  awk '
+    NR == 1 { if ($0 != "---") exit; next }
+    $0 == "---" { exit }
+    /^phase:/  { sub(/^phase:[ \t]*/, "");  gsub(/["\047\r]/, ""); sub(/[ \t]+$/, ""); phase = $0 }
+    /^status:/ { sub(/^status:[ \t]*/, ""); gsub(/["\047\r]/, ""); sub(/[ \t]+$/, ""); status = $0 }
+    END { print phase " " status }
+  ' "$1"
+}
+
+# Prints vault, boneyard, or nothing for a Heist directory.
+heist_destination() {
+  local file state
+  for file in "$1"/checkpoints/*.md "$1"/checkpoints/*.yaml "$1"/checkpoints/*.yml; do
+    [ -f "$file" ] || continue
+    state=$(checkpoint_state "$file")
+    case "$state" in
+      "laundering completed") echo vault; return ;;
+      *" killed") echo boneyard; return ;;
+    esac
+  done
+}
+
+# Paths with uncommitted changes, captured once before anything moves, so the
+# sweep's own staged edits never count as the Don's work in progress.
+DIRTY=""
+[ "$IN_GIT" = 1 ] && DIRTY=$(git -C "$PROJECT_DIR" status --porcelain --untracked-files=all -- docs/gangsta 2>/dev/null | cut -c4-)
+
+# True when nothing at or under the relative path $1 had uncommitted changes.
+is_clean() {
+  [ -n "$DIRTY" ] || return 0
+  ! printf '%s\n' "$DIRTY" | awk -v p="$1" '$0 == p || index($0, p "/") == 1 { found = 1 } END { exit !found }'
+}
+
+is_tracked() {
+  [ "$IN_GIT" = 1 ] && [ -n "$(git -C "$PROJECT_DIR" ls-files -- "$1" 2>/dev/null | head -1)" ]
+}
+
+move_dir() {
+  local from="$1" to="$2"
+  mkdir -p "$(dirname "$PROJECT_DIR/$to")"
+  if is_tracked "$from"; then
+    git -C "$PROJECT_DIR" mv "$from" "$to" >/dev/null 2>&1
+  else
+    mv "$PROJECT_DIR/$from" "$PROJECT_DIR/$to"
+  fi
+}
+
+# Replaces the literal text $1 with $2 in every clean Markdown or YAML file under docs/gangsta/.
+rewrite_references() {
+  local old="$1" new="$2" file rel
+  while IFS= read -r file; do
+    rel="${file#"$PROJECT_DIR"/}"
+    is_clean "$rel" || continue
+    awk -v old="$old" -v new="$new" '
+      { out = ""; line = $0
+        while ((i = index(line, old)) > 0) { out = out substr(line, 1, i - 1) new; line = substr(line, i + length(old)) }
+        print out line }
+    ' "$file" > "$file.vault-tmp" && mv "$file.vault-tmp" "$file"
+    is_tracked "$rel" && git -C "$PROJECT_DIR" add -- "$rel" >/dev/null 2>&1
+  done < <(grep -rlF --include='*.md' --include='*.yaml' --include='*.yml' "$old" "$GANGSTA_DIR" 2>/dev/null)
+}
+
+for dir in "$GANGSTA_DIR"/*/; do
+  dir="${dir%/}"
+  name="${dir##*/}"
+  case "$name" in insights|fails|vault|boneyard) continue ;; esac
+  [ -d "$dir/checkpoints" ] || continue
+
+  dest=$(heist_destination "$dir")
+  [ -n "$dest" ] || continue
+
+  if ! printf '%s' "$name" | grep -qE '^[A-Za-z0-9._-]+$'; then
+    echo "skipped $name: name is not a plain slug"
+    continue
+  fi
+  from="docs/gangsta/$name"
+  to="docs/gangsta/$dest/$name"
+  if [ -e "$PROJECT_DIR/$to" ]; then
+    echo "skipped $name: $to already exists"
+    continue
+  fi
+  if ! is_clean "$from"; then
+    echo "skipped $name: uncommitted changes"
+    continue
+  fi
+  if move_dir "$from" "$to"; then
+    rewrite_references "$from/" "$to/"
+    echo "$dest: $name"
+  else
+    echo "skipped $name: move failed"
+  fi
+done
+
+exit 0
