@@ -11,9 +11,30 @@ docs/gangsta/
 ├── constitution.md             # Project Constitution (living document)
 ├── insights/                   # Successful solutions and patterns
 │   └── YYYY-MM-DD-<topic>.md
-└── fails/                      # Documented failures and mistakes
-    └── YYYY-MM-DD-<topic>.md
+├── fails/                      # Documented failures and mistakes
+│   └── YYYY-MM-DD-<topic>.md
+├── <heist-name>/               # Open Heists: recon, specs, plans, checkpoints
+├── vault/                      # The Vault: completed Heists
+└── boneyard/                   # The Boneyard: killed Heists
 ```
+
+## The Vault and the Boneyard
+
+A closed Heist leaves the top level of `docs/gangsta/`, so only open work sits next to the Ledger:
+
+| Final checkpoint | Destination |
+|---|---|
+| `phase: laundering`, `status: completed` | `docs/gangsta/vault/<heist-name>/` |
+| `status: killed` | `docs/gangsta/boneyard/<heist-name>/` |
+
+Laundering moves the Heist when the Don closes it. The session-start hook (Claude Code, Cursor, Copilot CLI) sweeps closed Heists that were left behind:
+
+- moves them with `git mv` and rewrites `docs/gangsta/<heist-name>/` references in Markdown and YAML files under `docs/gangsta/`;
+- stages the change and never commits it; the Don is told what moved;
+- skips a Heist with uncommitted changes, or whose destination already exists;
+- checkpoints may be `.md`, `.yaml` or `.yml`.
+
+Set `GANGSTA_AUTO_VAULT=0` to turn the sweep off. Resuming a Heist ignores the Vault and the Boneyard.
 
 The Ledger lives in the **target project**, not in the gangsta package itself.
 
